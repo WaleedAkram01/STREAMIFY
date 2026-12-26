@@ -1,0 +1,11 @@
+import "dotenv/config";
+import mongoose from "mongoose";
+await mongoose.connect(`${process.env.MONGO_URI}/${process.env.DB_NAME || "streamify"}`);
+const db = mongoose.connection.db;
+console.log("DB name:", db.databaseName);
+for (const c of await db.listCollections().toArray()) console.log("coll", c.name, await db.collection(c.name).countDocuments());
+const vids = await db.collection("videos").find({}, { projection: { title: 1, owner: 1, isPublished: 1, views: 1, createdAt: 1 } }).toArray();
+for (const v of vids) console.log("video", v._id.toString(), JSON.stringify(v.title), v.owner?.toString(), v.isPublished, v.views);
+const users = await db.collection("users").find({}, { projection: { username: 1, fullName: 1, createdAt: 1 } }).toArray();
+for (const u of users) console.log("user", u._id.toString(), u.username, JSON.stringify(u.fullName));
+await mongoose.disconnect();
